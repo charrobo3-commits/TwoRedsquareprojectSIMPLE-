@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movable Red Squares</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: Arial, sans-serif;
+        }
+        
+        #canvas {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            cursor: grab;
+        }
+        
+        .square {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            position: absolute;
+            border-radius: 8px;
+            cursor: move;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease;
+            user-select: none;
+        }
+        
+        .square:hover {
+            transform: scale(1.05);
+        }
+        
+        .square:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+        
+        #instructions {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            color: #333;
+            font-size: 16px;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div id="instructions">Click and drag the red squares to move them around!</div>
+    <div id="canvas">
+        <div class="square" id="square1"></div>
+        <div class="square" id="square2"></div>
+    </div>
+
+    <script>
+        const square1 = document.getElementById('square1');
+        const square2 = document.getElementById('square2');
+        
+        // Initialize positions
+        square1.style.left = '100px';
+        square1.style.top = '150px';
+        square2.style.left = '300px';
+        square2.style.top = '150px';
+        
+        let activeSquare = null;
+        let offsetX = 0;
+        let offsetY = 0;
+        
+        function startDrag(e, square) {
+            activeSquare = square;
+            const rect = square.getBoundingClientRect();
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
+            e.preventDefault();
+        }
+        
+        function drag(e) {
+            if (activeSquare) {
+                const x = e.clientX - offsetX;
+                const y = e.clientY - offsetY;
+                
+                // Keep squares within viewport
+                const maxX = window.innerWidth - activeSquare.offsetWidth;
+                const maxY = window.innerHeight - activeSquare.offsetHeight;
+                
+                activeSquare.style.left = Math.max(0, Math.min(x, maxX)) + 'px';
+                activeSquare.style.top = Math.max(0, Math.min(y, maxY)) + 'px';
+            }
+        }
+        
+        function stopDrag() {
+            activeSquare = null;
+        }
+        
+        // Add event listeners
+        square1.addEventListener('mousedown', (e) => startDrag(e, square1));
+        square2.addEventListener('mousedown', (e) => startDrag(e, square2));
+        
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('mouseup', stopDrag);
+        
+        // Touch support for mobile
+        square1.addEventListener('touchstart', (e) => {
+            const touch = e.touches[0];
+            startDrag({clientX: touch.clientX, clientY: touch.clientY, preventDefault: () => e.preventDefault()}, square1);
+        });
+        
+        square2.addEventListener('touchstart', (e) => {
+            const touch = e.touches[0];
+            startDrag({clientX: touch.clientX, clientY: touch.clientY, preventDefault: () => e.preventDefault()}, square2);
+        });
+        
+        document.addEventListener('touchmove', (e) => {
+            if (activeSquare) {
+                const touch = e.touches[0];
+                drag({clientX: touch.clientX, clientY: touch.clientY});
+            }
+        });
+        
+        document.addEventListener('touchend', stopDrag);
+    </script>
+</body>
+</html>
